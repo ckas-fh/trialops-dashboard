@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrialOps Intelligence - Clinical Portfolio Analytics</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f9fafb;
+            color: #111827;
+            line-height: 1.5;
+        }
+        
+        .container {
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+        }
+        
+        .title-section h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #111827;
+        }
+        
+        .title-section p {
+            color: #6b7280;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .btn-primary {
+            background-color: #ea580c;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background-color: #dc2626;
+        }
+        
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .profile-img {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+        }
+        
+        .profile-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background-color: #ea580c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .profile-text {
+            text-align: right;
+        }
+        
+        .profile-text .name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #111827;
+        }
+        
+        .profile-text .role {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+        
+        /* Date Section */
+        .date-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .date-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .date-number {
+            font-size: 2.25rem;
+            font-weight: bold;
+            color: #111827;
+        }
+        
+        .date-text {
+            color: #6b7280;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 9999px;
+            width: 16rem;
+            outline: none;
+        }
+        
+        .search-input:focus {
+            ring: 2px;
+            ring-color: #ea580c;
+        }
+        
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+        
+        .col-span-3 { grid-column: span 3; }
+        .col-span-4 { grid-column: span 4; }
+        .col-span-6 { grid-column: span 6; }
+        .col-span-8 { grid-column: span 8; }
+        
+        /* Card Styles */
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border: 1px solid #f3f4f6;
+        }
+        
+        .metric-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .metric-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background-color: #fed7aa;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: #ea580c;
+        }
+        
+        .metric-values {
+            text-align: right;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #111827;
+        }
+        
+        .metric-change {
+            font-size: 0.875rem;
+            color: #059669;
+            font-weight: 500;
+        }
+        
+        .metric-title {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin-top: 1rem;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .chart-subtitle {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        .chart-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .select {
+            padding: 0.25rem 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .legend-color {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+        }
+        
+        /* Pie Chart Legend */
+        .pie-legend {
+            margin-top: 1rem;
+        }
+        
+        .pie-legend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .pie-legend-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .pie-legend-color {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+        }
+        
+        .pie-legend-value {
+            font-weight: 500;
+            color: #111827;
+        }
+        
+        /* AI Insights */
+        .insights-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .insights-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: #ea580c;
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+        
+        .insight-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background-color: #f9fafb;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .insight-icon {
+            width: 2rem;
+            height: 2rem;
+            background-color: #fed7aa;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #ea580c;
+        }
+        
+        .insight-content {
+            flex: 1;
+        }
+        
+        .insight-text {
+            font-size: 0.875rem;
+            color: #111827;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .confidence-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+        }
+        
+        .confidence-track {
+            width: 5rem;
+            height: 0.25rem;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background-color: #ea580c;
+            border-radius: 9999px;
+        }
+        
+        .confidence-text {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+        
+        /* Risk Assessment */
+        .risk-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background-color: #f9fafb;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .risk-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .risk-indicator {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+        }
+        
+        .risk-high { background-color: #ef4444; }
+        .risk-medium { background-color: #eab308; }
+        .risk-low { background-color: #22c55e; }
+        
+        .risk-trial {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #111827;
+        }
+        
+        .risk-issue {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+        
+        .risk-right {
+            text-align: right;
+        }
+        
+        .risk-score {
+            font-size: 0.875rem;
+            font-weight: bold;
+            color: #111827;
+        }
+        
+        .risk-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+        
+        /* AI Chat Widget */
+        .chat-widget {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 50;
+        }
+        
+        .chat-button {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+        }
+        
+        .chat-button:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chat-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .chat-icon {
+            width: 2rem;
+            height: 2rem;
+            background-color: #ea580c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .chat-text {
+            text-align: left;
+        }
+        
+        .chat-greeting {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .chat-subtext {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .col-span-3 { grid-column: span 6; }
+            .col-span-8 { grid-column: span 12; }
+            .col-span-4 { grid-column: span 12; }
+            .col-span-6 { grid-column: span 12; }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .date-section {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .col-span-3,
+            .col-span-4,
+            .col-span-6,
+            .col-span-8 {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-section">
+                <div class="title-section">
+                    <h1>TrialOps Intelligence</h1>
+                    <p>Clinical Portfolio Analytics</p>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="btn-primary">Generate Report</button>
+                <div class="profile">
+                    <div class="profile-avatar">SC</div>
+                    <div class="profile-text">
+                        <div class="name">Dr. Sarah Chen</div>
+                        <div class="role">Portfolio Analytics Lead</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Date and Search -->
+        <div class="date-section">
+            <div class="date-left">
+                <div class="date-number" id="current-date">20</div>
+                <div>
+                    <div class="date-text" id="current-day">Wed,</div>
+                    <div class="date-text" id="current-month">August</div>
+                </div>
+                <button class="btn-primary">◷ Today's Tasks</button>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" placeholder="Start searching here..." class="search-input" />
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="grid">
+            <!-- Performance Metrics -->
+            <div class="card col-span-3">
+                <div class="metric-card">
+                    <div class="metric-icon">▣</div>
+                    <div class="metric-values">
+                        <div class="metric-value">24</div>
+                        <div class="metric-change">+2</div>
+                    </div>
+                </div>
+                <div class="metric-title">Active Trials</div>
+            </div>
+
+            <div class="card col-span-3">
+                <div class="metric-card">
+                    <div class="metric-icon">◉</div>
+                    <div class="metric-values">
+                        <div class="metric-value">12,847</div>
+                        <div class="metric-change">+8.2%</div>
+                    </div>
+                </div>
+                <div class="metric-title">Total Enrolled</div>
+            </div>
+
+            <div class="card col-span-3">
+                <div class="metric-card">
+                    <div class="metric-icon">$</div>
+                    <div class="metric-values">
+                        <div class="metric-value">78.5%</div>
+                        <div class="metric-change">+2.1%</div>
+                    </div>
+                </div>
+                <div class="metric-title">Budget Utilization</div>
+            </div>
+
+            <div class="card col-span-3">
+                <div class="metric-card">
+                    <div class="metric-icon">⬢</div>
+                    <div class="metric-values">
+                        <div class="metric-value">156</div>
+                        <div class="metric-change">+12</div>
+                    </div>
+                </div>
+                <div class="metric-title">Sites Active</div>
+            </div>
+
+            <!-- Enrollment Forecasting Chart -->
+            <div class="card col-span-8">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Enrollment Forecasting</div>
+                        <div class="chart-subtitle">ML-powered predictions vs actuals</div>
+                    </div>
+                    <div class="chart-controls">
+                        <select class="select">
+                            <option>All Trials</option>
+                            <option>Oncology</option>
+                            <option>Immunology</option>
+                        </select>
+                        <span>⧨</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="enrollmentChart"></canvas>
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FF6B6B;"></div>
+                        <span>Actual</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #4ECDC4;"></div>
+                        <span>Forecast</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #999;"></div>
+                        <span>Target</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FFA07A;"></div>
+                        <span>ML Prediction</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disease Area Distribution -->
+            <div class="card col-span-4">
+                <div class="chart-title">Portfolio by Disease Area</div>
+                <div class="chart-subtitle">Active trials distribution</div>
+                <div class="chart-container">
+                    <canvas id="diseaseChart"></canvas>
+                </div>
+                <div class="pie-legend">
+                    <div class="pie-legend-item">
+                        <div class="pie-legend-label">
+                            <div class="pie-legend-color" style="background-color: #FF6B6B;"></div>
+                            <span>Oncology</span>
+                        </div>
+                        <span class="pie-legend-value">12</span>
+                    </div>
+                    <div class="pie-legend-item">
+                        <div class="pie-legend-label">
+                            <div class="pie-legend-color" style="background-color: #4ECDC4;"></div>
+                            <span>Immunology</span>
+                        </div>
+                        <span class="pie-legend-value">8</span>
+                    </div>
+                    <div class="pie-legend-item">
+                        <div class="pie-legend-label">
+                            <div class="pie-legend-color" style="background-color: #45B7D1;"></div>
+                            <span>Neuroscience</span>
+                        </div>
+                        <span class="pie-legend-value">6</span>
+                    </div>
+                    <div class="pie-legend-item">
+                        <div class="pie-legend-label">
+                            <div class="pie-legend-color" style="background-color: #FFA07A;"></div>
+                            <span>Cardiology</span>
+                        </div>
+                        <span class="pie-legend-value">4</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="card col-span-6">
+                <div class="insights-header">
+                    <span class="insights-icon">⚡</span>
+                    <h3 class="chart-title">AI-Powered Insights</h3>
+                </div>
+                <div>
+                    <div class="insight-item">
+                        <div class="insight-icon">↗</div>
+                        <div class="insight-content">
+                            <div class="insight-text">Enrollment will exceed target by 15% this quarter</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-track">
+                                    <div class="confidence-fill" style="width: 92%;"></div>
+                                </div>
+                                <span class="confidence-text">92% confidence</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-item">
+                        <div class="insight-icon">△</div>
+                        <div class="insight-content">
+                            <div class="insight-text">Site #47 showing declining enrollment trend</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-track">
+                                    <div class="confidence-fill" style="width: 87%;"></div>
+                                </div>
+                                <span class="confidence-text">87% confidence</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-item">
+                        <div class="insight-icon">+</div>
+                        <div class="insight-content">
+                            <div class="insight-text">Consider expanding to 3 additional EU sites</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-track">
+                                    <div class="confidence-fill" style="width: 81%;"></div>
+                                </div>
+                                <span class="confidence-text">81% confidence</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-item">
+                        <div class="insight-icon">≈</div>
+                        <div class="insight-content">
+                            <div class="insight-text">Budget reallocation could improve ROI by 23%</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-track">
+                                    <div class="confidence-fill" style="width: 89%;"></div>
+                                </div>
+                                <span class="confidence-text">89% confidence</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Assessment -->
+            <div class="card col-span-6">
+                <h3 class="chart-title">Risk Assessment Matrix</h3>
+                <div style="margin-top: 1.5rem;">
+                    <div class="risk-item">
+                        <div class="risk-left">
+                            <div class="risk-indicator risk-high"></div>
+                            <div>
+                                <div class="risk-trial">ONCO-2024-15</div>
+                                <div class="risk-issue">Recruitment lag</div>
+                            </div>
+                        </div>
+                        <div class="risk-right">
+                            <div class="risk-score">85</div>
+                            <div class="risk-label">Risk Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="risk-item">
+                        <div class="risk-left">
+                            <div class="risk-indicator risk-medium"></div>
+                            <div>
+                                <div class="risk-trial">IMMUNO-2024-08</div>
+                                <div class="risk-issue">Budget overrun</div>
+                            </div>
+                        </div>
+                        <div class="risk-right">
+                            <div class="risk-score">62</div>
+                            <div class="risk-label">Risk Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="risk-item">
+                        <div class="risk-left">
+                            <div class="risk-indicator risk-low"></div>
+                            <div>
+                                <div class="risk-trial">NEURO-2024-12</div>
+                                <div class="risk-issue">Minor delays</div>
+                            </div>
+                        </div>
+                        <div class="risk-right">
+                            <div class="risk-score">23</div>
+                            <div class="risk-label">Risk Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="risk-item">
+                        <div class="risk-left">
+                            <div class="risk-indicator risk-medium"></div>
+                            <div>
+                                <div class="risk-trial">CARDIO-2024-03</div>
+                                <div class="risk-issue">Site issues</div>
+                            </div>
+                        </div>
+                        <div class="risk-right">
+                            <div class="risk-score">58</div>
+                            <div class="risk-label">Risk Score</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chat Widget -->
+        <div class="chat-widget">
+            <div class="chat-button" onclick="toggleChat()">
+                <div class="chat-content">
+                    <div class="chat-icon">◐</div>
+                    <div class="chat-text">
+                        <div class="chat-greeting">Hey, Need help?</div>
+                        <div class="chat-subtext">Just ask me anything!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update current date
+        function updateDate() {
+            const now = new Date();
+            document.getElementById('current-date').textContent = now.getDate();
+            document.getElementById('current-day').textContent = now.toLocaleDateString('en-US', { weekday: 'short' }) + ',';
+            document.getElementById('current-month').textContent = now.toLocaleDateString('en-US', { month: 'long' });
+        }
+        
+        // Initialize charts
+        function initCharts() {
+            // Enrollment Chart
+            const enrollmentCtx = document.getElementById('enrollmentChart').getContext('2d');
+            new Chart(enrollmentCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Actual',
+                        data: [1200, 1450, 1680, 1890, 2100, 2380],
+                        borderColor: '#FF6B6B',
+                        backgroundColor: '#FF6B6B',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.4
+                    }, {
+                        label: 'Forecast',
+                        data: [1150, 1400, 1650, 1900, 2150, 2400],
+                        borderColor: '#4ECDC4',
+                        backgroundColor: '#4ECDC4',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0.4
+                    }, {
+                        label: 'Target',
+                        data: [1100, 1300, 1500, 1700, 1900, 2100],
+                        borderColor: '#999',
+                        backgroundColor: '#999',
+                        borderWidth: 2,
+                        borderDash: [10, 10],
+                        fill: false,
+                        tension: 0.4
+                    }, {
+                        label: 'ML Prediction',
+                        data: [1180, 1420, 1705, 1925, 2180, 2420],
+                        borderColor: '#FFA07A',
+                        backgroundColor: '#FFA07A',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: '#f0f0f0'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: '#f0f0f0'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Disease Area Chart
+            const diseaseCtx = document.getElementById('diseaseChart').getContext('2d');
+            new Chart(diseaseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Oncology', 'Immunology', 'Neuroscience', 'Cardiology'],
+                    datasets: [{
+                        data: [12, 8, 6, 4],
+                        backgroundColor: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A'],
+                        borderWidth: 0,
+                        cutout: '60%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Chat functionality
+        function toggleChat() {
+            alert('AI Assistant: Hi! I can help you analyze trial performance, predict enrollment, or explain any metrics. What would you like to know?');
+        }
+        
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDate();
+            initCharts();
+        });
+    </script>
+</body>
+</html>
